@@ -61,7 +61,7 @@ void delay_1ms(uint32_t count)
 {
     while (count--)
     {
-        volatile uint32_t number =120000;
+        volatile uint32_t number =12000;
         while (number--);
     }
 }
