@@ -77,3 +77,12 @@ void delay_decrement(void)
     sys_tick ++;
     lv_tick_inc(sys_tick);
 }
+
+/**
+ * @brief: 读取系统ms时钟
+ * @return [*]
+ */
+uint32_t sys_tick_read(void)
+{
+    return sys_tick;
+}

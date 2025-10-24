@@ -44,4 +44,10 @@ void delay_1ms(uint32_t count);
 /* delay decrement */
 void delay_decrement(void);
 
+/**
+ * @brief: 读取系统ms时钟
+ * @return [*]
+ */
+uint32_t sys_tick_read(void);
+
 #endif /* SYSTICK_H */

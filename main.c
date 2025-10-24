@@ -45,6 +45,7 @@ OF SUCH DAMAGE.
 #include "lv_port_disp.h"
 #include "lv_port_indev.h"
 
+#include "MultiTimer.h"
 uint16_t a1=20;
 uint16_t a2=120;
 uint16_t a3=220;
@@ -56,6 +57,13 @@ uint8_t error_string[]="Please press the button!";
 extern uint16_t touch_ad_x,touch_ad_y;
 char_format_struct char_format;
 
+static struct
+{
+    MultiTimer app_timer;
+    lv_obj_t * table;
+} app_ctx;
+
+
 /* turn on the LED according the pressed button */
 void turn_on_led(uint8_t button_id);
 /* get the touch area */
@@ -65,33 +73,34 @@ uint8_t find_max(uint16_t* num_array);
 /* change the picture of LED */
 void change_picture(uint8_t button_id);
 
-
-
-static void event_handler(lv_event_t * e)
+static void app_timer_callback(MultiTimer* timer, void* userData)
 {
-    lv_event_code_t code = lv_event_get_code(e);
+    static uint16_t count = 0;
+    char buf[10];
 
-    if(code == LV_EVENT_CLICKED) {
-        LV_LOG_USER("Clicked");
-    }
-    else if(code == LV_EVENT_VALUE_CHANGED) {
-        LV_LOG_USER("Toggled");
-    }
+    
+
+    /*Fill the first column*/
+    lv_table_set_cell_value(app_ctx.table, 0, 0, "Name");
+    lv_table_set_cell_value(app_ctx.table, 1, 0, "Apple");
+    lv_table_set_cell_value(app_ctx.table, 2, 0, "Banana");
+    lv_table_set_cell_value(app_ctx.table, 3, 0, "Lemon");
+    lv_table_set_cell_value(app_ctx.table, 4, 0, "Grape");
+
+    count++;
+    snprintf(buf, sizeof(buf), "%lu", count);
+    /*Fill the second column*/
+    lv_table_set_cell_value(app_ctx.table, 0, 1, buf);
+    lv_table_set_cell_value(app_ctx.table, 1, 1, buf);
+    lv_table_set_cell_value(app_ctx.table, 2, 1, buf);
+    lv_table_set_cell_value(app_ctx.table, 3, 1, buf);
+    lv_table_set_cell_value(app_ctx.table, 4, 1, buf);
+
+    /*Set a smaller height to the table. It'll make it scrollable*/
+    lv_obj_set_height(app_ctx.table, 200);
+    lv_obj_center(app_ctx.table);
+    MultiTimerStart(&app_ctx.app_timer, 1000, app_timer_callback, NULL);
 }
-
-void lv_example_btn_1(void)
-{
-    lv_obj_t * label;
-
-    lv_obj_t * btn1 = lv_btn_create(lv_scr_act());
-    lv_obj_add_event_cb(btn1, event_handler, LV_EVENT_ALL, NULL);
-    lv_obj_align(btn1, LV_ALIGN_CENTER, 0, -40);
-
-    label = lv_label_create(btn1);
-    lv_label_set_text(label, "Button");
-    lv_obj_center(label);
-}
-
 /*!
     \brief      main function
     \param[in]  none
@@ -109,6 +118,8 @@ int main(void)
     /* configure systick */
     systick_config();
 
+    MultiTimerInstall(sys_tick_read);
+
     /* configure the EXMC access mode */
     exmc_lcd_init();
 
@@ -121,11 +132,13 @@ int main(void)
     lv_init();
     lv_port_disp_init();
     lv_port_indev_init();
-    
-    lv_example_btn_1();
 
+    app_ctx.table = lv_table_create(lv_scr_act());
+    MultiTimerStart(&app_ctx.app_timer, 1000, app_timer_callback, NULL);
+    
     while(1)
     {
+        MultiTimerYield();
         lv_task_handler();
     }
 }
