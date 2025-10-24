@@ -35,7 +35,8 @@ OF SUCH DAMAGE.
 #include "gd32f30x.h"
 #include "systick.h"
 
-volatile static uint32_t delay;
+#include "../lvgl.h"
+volatile static uint32_t sys_tick;
 
 /*!
     \brief      configure systick
@@ -55,17 +56,13 @@ void systick_config(void)
     NVIC_SetPriority(SysTick_IRQn, 0x00U);
 }
 
-/*!
-    \brief      delay a time in milliseconds
-    \param[in]  count: count in milliseconds
-    \param[out] none
-    \retval     none
-*/
+#pragma optimize=none
 void delay_1ms(uint32_t count)
 {
-    delay = count;
-
-    while(0U != delay){
+    while (count--)
+    {
+        volatile uint32_t number =120000;
+        while (number--);
     }
 }
 
@@ -77,7 +74,6 @@ void delay_1ms(uint32_t count)
 */
 void delay_decrement(void)
 {
-    if (0U != delay){
-        delay--;
-    }
+    sys_tick ++;
+    lv_tick_inc(sys_tick);
 }

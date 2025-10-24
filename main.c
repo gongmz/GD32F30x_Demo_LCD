@@ -41,6 +41,10 @@ OF SUCH DAMAGE.
 #include "systick.h"
 #include <stdio.h>
 
+#include "lvgl.h"
+#include "lv_port_disp.h"
+#include "lv_port_indev.h"
+
 uint16_t a1=20;
 uint16_t a2=120;
 uint16_t a3=220;
@@ -61,6 +65,33 @@ uint8_t find_max(uint16_t* num_array);
 /* change the picture of LED */
 void change_picture(uint8_t button_id);
 
+
+
+static void event_handler(lv_event_t * e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+
+    if(code == LV_EVENT_CLICKED) {
+        LV_LOG_USER("Clicked");
+    }
+    else if(code == LV_EVENT_VALUE_CHANGED) {
+        LV_LOG_USER("Toggled");
+    }
+}
+
+void lv_example_btn_1(void)
+{
+    lv_obj_t * label;
+
+    lv_obj_t * btn1 = lv_btn_create(lv_scr_act());
+    lv_obj_add_event_cb(btn1, event_handler, LV_EVENT_ALL, NULL);
+    lv_obj_align(btn1, LV_ALIGN_CENTER, 0, -40);
+
+    label = lv_label_create(btn1);
+    lv_label_set_text(label, "Button");
+    lv_obj_center(label);
+}
+
 /*!
     \brief      main function
     \param[in]  none
@@ -69,12 +100,6 @@ void change_picture(uint8_t button_id);
 */
 int main(void)
 {
-    uint16_t i;
-    uint16_t num[4]={0,0,0,0}; /* store the touch point number on four buttons */
-    uint8_t count=0;
-    uint8_t led_string[4][4]={"LED2","LED3","LED4","LED5"} ;
-    uint8_t button_id=0;
-    
     /* initialize LEDs */
     gd_eval_led_init(LED2);
     gd_eval_led_init(LED3);
@@ -92,60 +117,16 @@ int main(void)
 
     delay_1ms(50);  
 
-    /* initialize the LCD */
-    lcd_init();
-
-    /* clear the LCD screen */
-    lcd_clear(WHITE);
-
-    /* draw the picture of Gigadevice logo */
-    /* if you don't want to draw the picture, you should modify the macro on
-       the line 445th of picture.c file and comment the next line */
-    lcd_picture_draw(60,210,60+120-1,210+95-1,(uint16_t *)(picture + BMP_HEADSIZE));
-
-    /* draw a rectangle */
-    lcd_rectangle_draw(10,10,230,310,BLUE);
-
-    /* configure char format */
-    char_format.char_color = BLUE;
-    char_format.bk_color = WHITE;
-    char_format.direction = CHAR_DIRECTION_VERTICAL;
-    char_format.font = CHAR_FONT_8_16;
+    /* LVGL init */
+    lv_init();
+    lv_port_disp_init();
+    lv_port_indev_init();
     
-    /* draw character on LCD screen */
-    for (i = 0; i < 4; i++){
-        lcd_char_display((a1+35+8*i), b1+20, *(led_string[0]+i), char_format);
-        lcd_char_display((a2+35+8*i), b1+20, *(led_string[1]+i), char_format);
-        lcd_char_display((a1+35+8*i), b2+20, *(led_string[2]+i), char_format);
-        lcd_char_display((a2+35+8*i), b2+20, *(led_string[3]+i), char_format);
-    }
-    
-    /* draw picture of button on LCD screen */
-    lcd_picture_draw(a1+30,b1+40,a1+30+40-1,b1+40+40-1,(uint16_t *)(image_off + BMP_HEADSIZE));
-    lcd_picture_draw(a2+30,b1+40,a2+30+40-1,b1+40+40-1,(uint16_t *)(image_off + BMP_HEADSIZE));
-    lcd_picture_draw(a1+30,b2+40,a1+30+40-1,b2+40+40-1,(uint16_t *)(image_off + BMP_HEADSIZE));
-    lcd_picture_draw(a2+30,b2+40,a2+30+40-1,b2+40+40-1,(uint16_t *)(image_off + BMP_HEADSIZE));
+    lv_example_btn_1();
 
-    while(1){
-        /* get the position of touch on LCD screen */
-        if(SUCCESS == touch_scan()){
-            count++;
-            if(0x8989 == device_code){
-                /* SSD1289 */
-                get_touch_area(touch_coordinate_x_get(touch_ad_x),(LCD_Y - touch_coordinate_y_get(touch_ad_y)),num);
-            }else if((0x9320 == device_code) || (0x9300 == device_code)){
-                /* ILI9320 */
-                get_touch_area(LCD_X - touch_coordinate_x_get(touch_ad_x),(LCD_Y - touch_coordinate_y_get(touch_ad_y)),num);
-            }
-        }
-        /*  generate response to the touch(turn on LED and change picture )*/
-        if(count==20){
-            button_id = find_max(num);
-            turn_on_led(button_id);
-            change_picture(button_id);
-            num[0]=num[1]=num[2]=num[3]=0;
-            count=0;
-        }
+    while(1)
+    {
+        lv_task_handler();
     }
 }
 
