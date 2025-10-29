@@ -117,6 +117,9 @@ int main(void)
     
     /* configure systick */
     systick_config();
+    /* configure EVAL_COM1 */
+    gd_eval_com_init(EVAL_COM1);
+    printf("GD32F30x EXMC LCD demo\r\n");
 
     MultiTimerInstall(sys_tick_read);
 
@@ -273,3 +276,12 @@ void turn_on_led(uint8_t button_id)
             break;
     }
 }
+
+/* retarget the C library printf function to the USART */
+int putchar(int ch)
+{
+    usart_data_transmit(EVAL_COM1, (uint8_t)ch);
+    while(RESET == usart_flag_get(EVAL_COM1, USART_FLAG_TBE));
+    return ch;
+}
+
