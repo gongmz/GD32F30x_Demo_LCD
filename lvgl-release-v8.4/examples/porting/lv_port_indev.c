@@ -50,14 +50,9 @@ static bool button_is_pressed(uint8_t id);
 /**********************
  *  STATIC VARIABLES
  **********************/
-lv_indev_t * indev_touchpad;
-lv_indev_t * indev_mouse;
+
 lv_indev_t * indev_keypad;
-lv_indev_t * indev_encoder;
-lv_indev_t * indev_button;
 lv_group_t * indev_group;
-static int32_t encoder_diff;
-static lv_indev_state_t encoder_state;
 static lv_indev_drv_t   indev_drv;
 /**********************
  *      MACROS
@@ -66,59 +61,6 @@ static lv_indev_drv_t   indev_drv;
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/
-void menu_init(void)
-{
-    /*Create a menu object*/
-    lv_obj_t * menu = lv_menu_create(lv_scr_act());
-    lv_obj_set_size(menu, lv_disp_get_hor_res(NULL), lv_disp_get_ver_res(NULL));
-    lv_obj_center(menu);
-
-    lv_obj_t * cont;
-    lv_obj_t * label;
-
-    /*Create a sub page*/
-    lv_obj_t * sub_page = lv_menu_page_create(menu, NULL);
-
-    cont = lv_menu_cont_create(sub_page);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Hello, I am hiding here");
-
-    /*Create a main page*/
-    lv_obj_t * main_page = lv_menu_page_create(menu, NULL);
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Query");
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Test");
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Setup");
-    lv_menu_set_load_page_event(menu, cont, sub_page);
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Install");
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "System");
-
-    cont = lv_menu_cont_create(main_page);
-    lv_group_add_obj(lv_group_get_default(), cont);
-    label = lv_label_create(cont);
-    lv_label_set_text(label, "Help");
-
-    lv_menu_set_page(menu, main_page);
-}
 
 void lv_port_indev_init(void)
 {
@@ -137,8 +79,6 @@ void lv_port_indev_init(void)
     indev_keypad = lv_indev_drv_register(&indev_drv);
 
     lv_indev_set_group(indev_keypad, lv_group_get_default());
-
-    menu_init();
 }
 
 /**********************
