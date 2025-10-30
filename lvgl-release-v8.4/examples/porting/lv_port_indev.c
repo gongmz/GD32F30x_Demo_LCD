@@ -11,7 +11,7 @@
  *********************/
 #include "lv_port_indev.h"
 #include "../../lvgl.h"
-
+#include "gd32f303c_eval.h"
 /*********************
  *      DEFINES
  *********************/
@@ -36,7 +36,7 @@ static void mouse_get_xy(lv_coord_t * x, lv_coord_t * y);
 
 static void keypad_init(void);
 static void keypad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data);
-static uint32_t keypad_get_key(void);
+static int32_t keypad_get_key(void);
 
 static void encoder_init(void);
 static void encoder_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data);
@@ -55,10 +55,10 @@ lv_indev_t * indev_mouse;
 lv_indev_t * indev_keypad;
 lv_indev_t * indev_encoder;
 lv_indev_t * indev_button;
-
+lv_group_t * indev_group;
 static int32_t encoder_diff;
 static lv_indev_state_t encoder_state;
-
+static lv_indev_drv_t   indev_drv;
 /**********************
  *      MACROS
  **********************/
@@ -66,104 +66,84 @@ static lv_indev_state_t encoder_state;
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/
+void menu_init(void)
+{
+    /*Create a menu object*/
+    lv_obj_t * menu = lv_menu_create(lv_scr_act());
+    lv_obj_set_size(menu, lv_disp_get_hor_res(NULL), lv_disp_get_ver_res(NULL));
+    lv_obj_center(menu);
+
+    lv_obj_t * cont;
+    lv_obj_t * label;
+
+    /*Create a sub page*/
+    lv_obj_t * sub_page = lv_menu_page_create(menu, NULL);
+
+    cont = lv_menu_cont_create(sub_page);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Hello, I am hiding here");
+
+    /*Create a main page*/
+    lv_obj_t * main_page = lv_menu_page_create(menu, NULL);
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Query");
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Test");
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Setup");
+    lv_menu_set_load_page_event(menu, cont, sub_page);
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Install");
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "System");
+
+    cont = lv_menu_cont_create(main_page);
+    lv_group_add_obj(lv_group_get_default(), cont);
+    label = lv_label_create(cont);
+    lv_label_set_text(label, "Help");
+
+    lv_menu_set_page(menu, main_page);
+}
 
 void lv_port_indev_init(void)
 {
+    indev_group = lv_group_create();
+    lv_group_set_default(indev_group);
 
+    /*Initialize your keypad or keyboard if you have*/
+    keypad_init();
+
+    /*Register a keypad input device*/
+    lv_indev_drv_init(&indev_drv);
+    indev_drv.type = LV_INDEV_TYPE_KEYPAD;
+    indev_drv.read_cb = keypad_read;
+    indev_drv.long_press_time = 800;
+    indev_drv.long_press_repeat_time = 100;
+    indev_keypad = lv_indev_drv_register(&indev_drv);
+
+    lv_indev_set_group(indev_keypad, lv_group_get_default());
+
+    menu_init();
 }
 
 /**********************
  *   STATIC FUNCTIONS
  **********************/
-
-/*------------------
- * Touchpad
- * -----------------*/
-
-/*Initialize your touchpad*/
-static void touchpad_init(void)
-{
-    /*Your code comes here*/
-}
-
-/*Will be called by the library to read the touchpad*/
-static void touchpad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
-{
-    static lv_coord_t last_x = 0;
-    static lv_coord_t last_y = 0;
-
-    /*Save the pressed coordinates and the state*/
-    if(touchpad_is_pressed()) {
-        touchpad_get_xy(&last_x, &last_y);
-        data->state = LV_INDEV_STATE_PR;
-    }
-    else {
-        data->state = LV_INDEV_STATE_REL;
-    }
-
-    /*Set the last pressed coordinates*/
-    data->point.x = last_x;
-    data->point.y = last_y;
-}
-
-/*Return true is the touchpad is pressed*/
-static bool touchpad_is_pressed(void)
-{
-    /*Your code comes here*/
-
-    return false;
-}
-
-/*Get the x and y coordinates if the touchpad is pressed*/
-static void touchpad_get_xy(lv_coord_t * x, lv_coord_t * y)
-{
-    /*Your code comes here*/
-
-    (*x) = 0;
-    (*y) = 0;
-}
-
-/*------------------
- * Mouse
- * -----------------*/
-
-/*Initialize your mouse*/
-static void mouse_init(void)
-{
-    /*Your code comes here*/
-}
-
-/*Will be called by the library to read the mouse*/
-static void mouse_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
-{
-    /*Get the current x and y coordinates*/
-    mouse_get_xy(&data->point.x, &data->point.y);
-
-    /*Get whether the mouse button is pressed or released*/
-    if(mouse_is_pressed()) {
-        data->state = LV_INDEV_STATE_PR;
-    }
-    else {
-        data->state = LV_INDEV_STATE_REL;
-    }
-}
-
-/*Return true is the mouse button is pressed*/
-static bool mouse_is_pressed(void)
-{
-    /*Your code comes here*/
-
-    return false;
-}
-
-/*Get the x and y coordinates if the mouse is pressed*/
-static void mouse_get_xy(lv_coord_t * x, lv_coord_t * y)
-{
-    /*Your code comes here*/
-
-    (*x) = 0;
-    (*y) = 0;
-}
 
 /*------------------
  * Keypad
@@ -173,6 +153,9 @@ static void mouse_get_xy(lv_coord_t * x, lv_coord_t * y)
 static void keypad_init(void)
 {
     /*Your code comes here*/
+    gd_eval_key_init(KEY_TAMPER,KEY_MODE_GPIO);
+    gd_eval_key_init(KEY_USER,KEY_MODE_GPIO);
+    gd_eval_key_init(KEY_WAKEUP,KEY_MODE_GPIO);
 }
 
 /*Will be called by the library to read the mouse*/
@@ -180,29 +163,20 @@ static void keypad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
 {
     static uint32_t last_key = 0;
 
-    /*Get the current x and y coordinates*/
-    mouse_get_xy(&data->point.x, &data->point.y);
-
     /*Get whether the a key is pressed and save the pressed key*/
-    uint32_t act_key = keypad_get_key();
-    if(act_key != 0) {
+    int32_t act_key = keypad_get_key();
+    if(act_key != -1) {
         data->state = LV_INDEV_STATE_PR;
 
         /*Translate the keys to LVGL control characters according to your key definitions*/
-        switch(act_key) {
-            case 1:
+        switch(act_key){
+            case KEY_TAMPER:
                 act_key = LV_KEY_NEXT;
                 break;
-            case 2:
+            case KEY_USER:
                 act_key = LV_KEY_PREV;
                 break;
-            case 3:
-                act_key = LV_KEY_LEFT;
-                break;
-            case 4:
-                act_key = LV_KEY_RIGHT;
-                break;
-            case 5:
+            case KEY_WAKEUP:
                 act_key = LV_KEY_ENTER;
                 break;
         }
@@ -217,38 +191,19 @@ static void keypad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
 }
 
 /*Get the currently being pressed key.  0 if no key is pressed*/
-static uint32_t keypad_get_key(void)
+static int32_t keypad_get_key(void)
 {
     /*Your code comes here*/
-
-    return 0;
-}
-
-/*------------------
- * Encoder
- * -----------------*/
-
-/*Initialize your keypad*/
-static void encoder_init(void)
-{
-    /*Your code comes here*/
-}
-
-/*Will be called by the library to read the encoder*/
-static void encoder_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
-{
-
-    data->enc_diff = encoder_diff;
-    data->state = encoder_state;
-}
-
-/*Call this function in an interrupt to process encoder events (turn, press)*/
-static void encoder_handler(void)
-{
-    /*Your code comes here*/
-
-    encoder_diff += 0;
-    encoder_state = LV_INDEV_STATE_REL;
+    if(gd_eval_key_state_get(KEY_TAMPER) == 0){
+        return KEY_TAMPER;
+    }
+    else if(gd_eval_key_state_get(KEY_USER) == 0){
+        return KEY_USER;
+    }
+    else if(gd_eval_key_state_get(KEY_WAKEUP) == 0){
+        return KEY_WAKEUP;
+    }
+    return -1;
 }
 
 /*------------------

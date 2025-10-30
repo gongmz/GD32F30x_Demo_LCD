@@ -75,31 +75,7 @@ void change_picture(uint8_t button_id);
 
 static void app_timer_callback(MultiTimer* timer, void* userData)
 {
-    static uint16_t count = 0;
-    char buf[10];
 
-    
-
-    /*Fill the first column*/
-    lv_table_set_cell_value(app_ctx.table, 0, 0, "Name");
-    lv_table_set_cell_value(app_ctx.table, 1, 0, "Apple");
-    lv_table_set_cell_value(app_ctx.table, 2, 0, "Banana");
-    lv_table_set_cell_value(app_ctx.table, 3, 0, "Lemon");
-    lv_table_set_cell_value(app_ctx.table, 4, 0, "Grape");
-
-    count++;
-    snprintf(buf, sizeof(buf), "%lu", count);
-    /*Fill the second column*/
-    lv_table_set_cell_value(app_ctx.table, 0, 1, buf);
-    lv_table_set_cell_value(app_ctx.table, 1, 1, buf);
-    lv_table_set_cell_value(app_ctx.table, 2, 1, buf);
-    lv_table_set_cell_value(app_ctx.table, 3, 1, buf);
-    lv_table_set_cell_value(app_ctx.table, 4, 1, buf);
-
-    /*Set a smaller height to the table. It'll make it scrollable*/
-    lv_obj_set_height(app_ctx.table, 200);
-    lv_obj_center(app_ctx.table);
-    MultiTimerStart(&app_ctx.app_timer, 1000, app_timer_callback, NULL);
 }
 /*!
     \brief      main function
@@ -136,7 +112,6 @@ int main(void)
     lv_port_disp_init();
     lv_port_indev_init();
 
-    app_ctx.table = lv_table_create(lv_scr_act());
     MultiTimerStart(&app_ctx.app_timer, 1000, app_timer_callback, NULL);
     
     while(1)
