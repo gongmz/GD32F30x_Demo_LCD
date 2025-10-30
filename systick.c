@@ -75,7 +75,7 @@ void delay_1ms(uint32_t count)
 void delay_decrement(void)
 {
     sys_tick ++;
-    lv_tick_inc(sys_tick);
+    lv_tick_inc(1);
 }
 
 /**

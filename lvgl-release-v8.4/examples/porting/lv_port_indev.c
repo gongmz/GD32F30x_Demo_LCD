@@ -132,8 +132,8 @@ void lv_port_indev_init(void)
     lv_indev_drv_init(&indev_drv);
     indev_drv.type = LV_INDEV_TYPE_KEYPAD;
     indev_drv.read_cb = keypad_read;
-    indev_drv.long_press_time = 800;
-    indev_drv.long_press_repeat_time = 100;
+    indev_drv.long_press_time = 1000;
+    indev_drv.long_press_repeat_time = 800;
     indev_keypad = lv_indev_drv_register(&indev_drv);
 
     lv_indev_set_group(indev_keypad, lv_group_get_default());
